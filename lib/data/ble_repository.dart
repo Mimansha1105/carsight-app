@@ -137,6 +137,7 @@ class BleRepository implements CarSightRepository {
       try {
         _device = selected;
         await selected.connect(
+          license: License.nonprofit,
           timeout: const Duration(seconds: 10),
           mtu: 185,
           autoConnect: false,
@@ -294,7 +295,6 @@ class BleRepository implements CarSightRepository {
   Signal _signal(Guid sid, DateTime now) {
     final r = _records[sid.str];
     if (_conn != ConnState.connected || r == null){
-      debugPrint("Not connected");
       return const Signal.stale();
     }
     if (now.difference(r.rx) > staleAfter){
