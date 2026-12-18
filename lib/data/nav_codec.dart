@@ -4,7 +4,7 @@ import 'models.dart';
 
 Uint8List encodeNavigation(NavInstruction n) {
   final json = jsonEncode({
-    'man': n.maneuver.index,
+    'man': n.maneuver.name,
     'dist_m': n.distanceM.toDouble(),
   });
   return Uint8List.fromList(utf8.encode(json));
