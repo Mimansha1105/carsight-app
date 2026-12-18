@@ -29,7 +29,13 @@ class MockRepository implements CarSightRepository {
   Stream<CarState> get stream => _controller.stream;
 
   @override
-  Future<void> connect() async {
+  Future<List<CarSightDevice>> scanDevices() async {
+    await Future.delayed(const Duration(milliseconds: 500));
+    return const [CarSightDevice(id: 'mock-carsight', name: 'CarSight Demo', rssi: -45)];
+  }
+
+  @override
+  Future<void> connectToDevice(String deviceId) async {
     if (_conn != ConnState.disconnected) return;
     _conn = ConnState.connecting;
     await Future.delayed(const Duration(milliseconds: 1500));
@@ -124,12 +130,12 @@ class MockRepository implements CarSightRepository {
       speed: connected ? Signal(speed, SignalStatus.simulated) : const Signal.stale(),
       rpm: connected ? Signal(rpm, SignalStatus.simulated) : const Signal.stale(),
       temp: connected ? Signal(_temp, SignalStatus.simulated) : const Signal.stale(),
-      battery: connected ? Signal(battery, SignalStatus.live) : const Signal.stale(),
+      battery: connected ? Signal(battery, SignalStatus.ok) : const Signal.stale(),
       fuel: !connected
           ? const Signal.stale()
           : fuelFault
           ? const Signal(null, SignalStatus.fault)
-          : Signal(_fuel, SignalStatus.live),
+          : Signal(_fuel, SignalStatus.ok),
       warnings: warnings,
       nav: _nav,
       trip: TripStats(_distKm, now.difference(_start), _samples == 0 ? 0 : _speedSum / _samples, _maxSpeed),

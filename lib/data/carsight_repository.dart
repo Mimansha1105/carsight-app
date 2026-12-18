@@ -3,11 +3,12 @@ import 'models.dart';
 enum DemoScenario { none, lowFuel, overspeed, overheat, sensorFault }
 
 /// The UI only talks to this interface.
-/// Later: create BleRepository implements CarSightRepository.
+/// Implementations provide discovery and explicit device selection.
 abstract class CarSightRepository {
   CarState get current;
   Stream<CarState> get stream;
-  Future<void> connect();
+  Future<List<CarSightDevice>> scanDevices();
+  Future<void> connectToDevice(String deviceId);
   Future<void> disconnect();
   Future<void> sendNavigation(NavInstruction nav);
   void playScenario(DemoScenario scenario);

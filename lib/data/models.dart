@@ -1,6 +1,15 @@
-enum SignalStatus { live, simulated, stale, fault }
+enum SignalStatus { ok, simulated, stale, fault }
 enum Severity { warning, critical }
 enum ConnState { disconnected, connecting, connected }
+
+/// A discovered CarSight peripheral, independent of the BLE plugin.
+class CarSightDevice {
+  final String id;
+  final String name;
+  final int rssi;
+
+  const CarSightDevice({required this.id, required this.name, required this.rssi});
+}
 enum Maneuver {
   clear, straight, left, right, slightLeft, slightRight, uTurn, roundabout, arrive
 } // order matches the BLE spec (0..8)
@@ -13,13 +22,13 @@ class Signal {
 
   bool get isValid =>
       value != null &&
-          (status == SignalStatus.live || status == SignalStatus.simulated);
+          (status == SignalStatus.ok || status == SignalStatus.simulated);
 
   String text([int decimals = 0]) =>
       isValid ? value!.toStringAsFixed(decimals) : '– –';
 
   String? get tag => switch (status) {
-    SignalStatus.live => null,
+    SignalStatus.ok => null,
     SignalStatus.simulated => 'SIM',
     SignalStatus.stale => 'NO DATA',
     SignalStatus.fault => 'SENSOR FAULT',
